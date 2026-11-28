@@ -28,7 +28,7 @@ export default function LoginPage() {
     return () => clearInterval(interval);
   }, []);
 
-  function handleLogin() {
+  async function handleLogin() {
     setError("");
     const lockout = getLockoutStatus(LOGIN_LOCKOUT_KEY);
     if (lockout.isLocked) {
@@ -36,14 +36,20 @@ export default function LoginPage() {
       return;
     }
 
-    const role = validateLogin(email, password);
-    if (role === "owner") {
-      localStorage.setItem("role", "owner");
-      window.location.href = "/dashboard";
-    } else if (role === "staff") {
-      localStorage.setItem("role", "staff");
+    const { createClient } = await import("@/lib/supabase/client");
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (!authError) {
       window.location.href = "/dashboard";
     } else {
+      // Intentionally using validateLogin here just to register the failure in the legacy lockout system
+      // We ignore the return value, just let it fail so it logs the attempt.
+      validateLogin(email, password);
+      
       const freshLockout = getLockoutStatus(LOGIN_LOCKOUT_KEY);
       if (freshLockout.isLocked) {
         setError(`Too many failed login attempts. Account locked for ${freshLockout.secondsRemaining} seconds.`);

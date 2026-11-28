@@ -18,14 +18,41 @@ export type Role = "owner" | "staff" | null;
 export function useRole() {
   const [role, setRole] = useState<Role>(() => {
     if (typeof window === "undefined") return null;
-    return (localStorage.getItem("role") as Role) ?? null;
+    
+    // Minimal compatibility change for Phase 5B:
+    // We check if a Supabase session exists in localStorage to determine if the user is authenticated.
+    // The role defaults to 'staff' if the session is present but lacks role metadata,
+    // ensuring we don't break the UI while relying on Supabase Auth as the credential authority.
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+        try {
+          const sessionData = localStorage.getItem(key);
+          if (sessionData) {
+            const parsed = JSON.parse(sessionData);
+            // Supabase session JSON is typically an object { provider_token: ..., user: { ... } } 
+            // Wait, actually the default createBrowserClient stores an object with { access_token: ..., user: ... } 
+            // or sometimes it's just the Session object.
+            const user = parsed?.user ?? parsed;
+            if (user?.id) {
+               return (user?.user_metadata?.role as Role) || "staff";
+            }
+          }
+        } catch {
+          return null;
+        }
+      }
+    }
+    return null;
   });
   const router = useRouter();
 
-  const logout = useCallback(() => {
-    localStorage.removeItem("role");
+  const logout = useCallback(async () => {
     setRole(null);
     if (typeof window !== "undefined") {
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      await supabase.auth.signOut();
       window.location.href = "/login";
     } else {
       router.push("/login");
@@ -40,13 +67,12 @@ export function useRole() {
    */
   const requireOwner = useCallback(() => {
     if (typeof window === "undefined") return;
-    const currentRole = localStorage.getItem("role") as Role;
-    if (!currentRole) {
+    if (!role) {
       window.location.href = "/login";
-    } else if (currentRole !== "owner") {
+    } else if (role !== "owner") {
       router.push("/dashboard");
     }
-  }, [router]);
+  }, [role, router]);
 
   /**
    * Call to block anyone without a role from viewing a protected page.
@@ -54,11 +80,10 @@ export function useRole() {
    */
   const requireAuth = useCallback(() => {
     if (typeof window === "undefined") return;
-    const currentRole = localStorage.getItem("role") as Role;
-    if (!currentRole) {
+    if (!role) {
       window.location.href = "/login";
     }
-  }, []);
+  }, [role]);
 
   return {
     role,

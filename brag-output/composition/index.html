@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>AutoVault Product Launch</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a121f;
+        color: #ffffff;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 20%, #162544 0%, #0a121f 65%, #050a12 100%);
+      }
+
+      /* Shared scene clip styling */
+      .scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        padding: 100px 70px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .scene-inner {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Ambient decorative glow elements */
+      .ambient-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        filter: blur(140px);
+        pointer-events: none;
+        z-index: 1;
+      }
+      .glow-gold {
+        background: rgba(245, 197, 24, 0.12);
+        top: 15%;
+        left: 25%;
+      }
+      .glow-blue {
+        background: rgba(45, 90, 180, 0.18);
+        bottom: 20%;
+        right: 15%;
+      }
+
+      /* Grid texture overlay */
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Common Header Badge */
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        background: rgba(15, 26, 46, 0.85);
+        border: 1px solid rgba(245, 197, 24, 0.35);
+        padding: 12px 28px;
+        border-radius: 9999px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+      .brand-logo-img {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid #f5c518;
+        background: url('assets/img/7star-logo.png') center/cover no-repeat;
+      }
+      .brand-title {
+        font-size: 24px;
+        font-weight: 900;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .brand-subtitle {
+        font-size: 15px;
+        font-weight: 700;
+        color: #f5c518;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* Scene Titles */
+      .scene-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #f5c518;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 12px;
+      }
+      .scene-heading {
+        font-size: 68px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        margin-bottom: 24px;
+      }
+      .scene-desc {
+        font-size: 28px;
+        font-weight: 500;
+        color: #94a3b8;
+        line-height: 1.4;
+        max-width: 880px;
+      }
+
+      /* UI Card Containers */
+      .glass-card {
+        background: rgba(15, 26, 46, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 32px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(20px);
+      }
+
+      /* Stat cards grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 30px;
+      }
+      .stat-card {
+        background: rgba(22, 35, 61, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 28px;
+      }
+      .stat-label {
+        font-size: 17px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #cbd5e1;
+        display: block;
+        margin-bottom: 10px;
+      }
+      .stat-value {
+        font-family: monospace;
+        font-size: 46px;
+        font-weight: 900;
+        line-height: 1.1;
+        display: block;
+      }
+      .stat-meta {
+        font-size: 17px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-top: 8px;
+        display: block;
+      }
+
+      /* Colors */
+      .text-gold { color: #f5c518; }
+      .text-emerald { color: #34d399; }
+      .text-purple { color: #c084fc; }
+      .text-blue { color: #60a5fa; }
+      .text-red { color: #f87171; }
+
+      /* Action Inbox alert rows */
+      .alert-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(10, 18, 31, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+      }
+      .pill-badge {
+        font-size: 14px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 6px 16px;
+        border-radius: 10px;
+      }
+      .pill-critical {
+        background: rgba(239, 68, 68, 0.18);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #f87171;
+      }
+      .pill-high {
+        background: rgba(249, 115, 22, 0.18);
+        border: 1px solid rgba(249, 115, 22, 0.4);
+        color: #fb923c;
+      }
+      .pill-success {
+        background: rgba(52, 211, 153, 0.18);
+        border: 1px solid rgba(52, 211, 153, 0.4);
+        color: #34d399;
+      }
+
+      /* Vehicle Fitment Cards */
+      .vehicle-selector-box {
+        display: flex;
+        gap: 16px;
+        background: rgba(22, 35, 61, 0.6);
+        border: 1px solid rgba(245, 197, 24, 0.25);
+        border-radius: 20px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+      }
+      .selector-pill {
+        flex: 1;
+        background: rgba(10, 18, 31, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 12px 18px;
+      }
+      .selector-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #cbd5e1;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .selector-val {
+        font-size: 20px;
+        font-weight: 800;
+        color: #f5c518;
+      }
+
+      .fitment-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(15, 26, 46, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 16px;
+      }
+      .fitment-name {
+        font-size: 24px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+      .fitment-meta {
+        font-size: 16px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+      .fitment-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(52, 211, 153, 0.15);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: #34d399;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 8px 18px;
+        border-radius: 9999px;
+      }
+
+      /* Printable Invoice Card */
+      .invoice-sheet {
+        background: #ffffff;
+        color: #0f172a;
+        border: 4px double #0a121f;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      }
+      .invoice-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 24px;
+        margin-bottom: 24px;
+      }
+      .invoice-brand-title {
+        font-size: 28px;
+        font-weight: 900;
+        color: #0a121f;
+      }
+      .invoice-tax-badge {
+        font-size: 20px;
+        font-weight: 900;
+        background: #0a121f;
+        color: #ffffff;
+        padding: 6px 18px;
+        border-radius: 6px;
+      }
+      .invoice-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0;
+      }
+      .invoice-table th {
+        background: #f1f5f9;
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 2px solid #cbd5e1;
+      }
+      .invoice-table td {
+        padding: 16px 14px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #0f172a;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .invoice-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+        border: 2px solid #0a121f;
+        border-radius: 12px;
+        padding: 18px 24px;
+        margin-top: 16px;
+      }
+
+      /* Outro badges */
+      .module-pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+        margin: 36px 0;
+      }
+      .module-pill {
+        background: rgba(22, 35, 61, 0.85);
+        border: 1px solid rgba(245, 197, 24, 0.3);
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 800;
+        padding: 14px 28px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Outro Button */
+      .cta-btn {
+        background: #f5c518;
+        color: #0a121f;
+        font-size: 28px;
+        font-weight: 900;
+        padding: 24px 60px;
+        border-radius: 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 12px 40px rgba(245, 197, 24, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Root composition element -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="23"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Background Ambient Elements -->
+      <div class="ambient-glow glow-gold"></div>
+      <div class="ambient-glow glow-blue"></div>
+      <div class="grid-bg"></div>
+
+      <!-- AUDIO TRACKS -->
+      <!-- Music bed: Ende Vol 12, volume 0.32 -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="23"
+        data-track-index="10"
+        data-volume="0.32"
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
+      ></audio>
+
+      <!-- Motion matched SFX cues -->
+      <audio
+        id="sfx-hook"
+        data-start="0.2"
+        data-duration="0.2"
+        data-track-index="11"
+        data-volume="0.75"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-drop"
+        data-start="4.1"
+        data-duration="0.2"
+        data-track-index="12"
+        data-volume="0.70"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-click1"
+        data-start="9.8"
+        data-duration="0.1"
+        data-track-index="13"
+        data-volume="0.65"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-click2"
+        data-start="15.2"
+        data-duration="0.1"
+        data-track-index="14"
+        data-volume="0.65"
+        src="assets/sfx/interface/click_002.ogg"
+      ></audio>
+
+      <audio
+        id="sfx-bell"
+        data-start="21.8"
+        data-duration="0.9"
+        data-track-index="15"
+        data-volume="0.85"
+        src="assets/sfx/impact/impactBell_heavy_000.ogg"
+      ></audio>
+
+      <!-- SCENE 1: THE HOOK (0.0s - 3.8s) -->
+      <div id="scene-1" class="scene clip" data-start="0" data-duration="3.8" data-track-index="0">
+        <div class="scene-inner" id="s1-wrap">
+          <div>
+            <div class="brand-badge" id="s1-badge">
+              <div class="brand-logo-img"></div>
+              <div>
+                <div class="brand-title">7 Star Car Accessories</div>
+                <div class="brand-subtitle">Specialized Enterprise ERP</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin: auto 0;" id="s1-content">
+            <div class="scene-kicker" style="justify-content: center;" id="s1-kicker">
+              Automotive Workshop Systems
+            </div>
+            <h1 class="scene-heading" id="s1-hook-1" style="font-size: 76px; line-height: 1.1;">
+              Generic ERPs were not built for car shops.
+            </h1>
+            <h1 class="scene-heading text-gold" id="s1-hook-2" style="font-size: 88px; margin-top: 10px;">
+              AutoVault is.
+            </h1>
+            <p class="scene-desc" style="margin: 0 auto; text-align: center;" id="s1-sub">
+              The dedicated retail and fitment operating system.
+            </p>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px;" id="s1-footer">
+            <span style="font-size: 18px; color: #94a3b8; font-weight: 600;">Fullstack Next.js + Redux Architecture</span>
+            <span style="font-size: 18px; color: #f5c518; font-weight: 800;">Production Ready 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: COMMAND CENTER & ACTION INBOX (3.8s - 9.2s) -->
+      <div id="scene-2" class="scene clip" data-start="3.8" data-duration="5.4" data-track-index="1">
+        <div class="scene-inner" id="s2-wrap">
+          <div id="s2-header">
+            <div class="scene-kicker">Real-Time Operations</div>
+            <h2 class="scene-heading" style="font-size: 60px; margin-bottom: 8px;">ERP Mission Control</h2>
+            <p class="scene-desc" style="font-size: 24px;">Executive Command Snapshot + Prioritized Action Inbox</p>
+          </div>
+
+          <div class="glass-card" id="s2-dashboard">
+            <div class="stats-grid">
+              <div class="stat-card" id="s2-stat-1">
+                <span class="stat-label">Today Sales</span>
+                <span class="stat-value text-emerald">Rs 42,850</span>
+                <span class="stat-meta">24 bills billed today</span>
+              </div>
+              <div class="stat-card" id="s2-stat-2">
+                <span class="stat-label">Today Profit</span>
+                <span class="stat-value text-purple">Rs 14,200</span>
+                <span class="stat-meta">Net retail margin</span>
+              </div>
+              <div class="stat-card" id="s2-stat-3">
+                <span class="stat-label">Cash Register</span>
+                <span class="stat-value text-blue">Rs 18,400</span>
+                <span class="stat-meta">Physical cash drawer</span>
+              </div>
+              <div class="stat-card" id="s2-stat-4">
+                <span class="stat-label">Bank and UPI</span>
+                <span class="stat-value text-gold">Rs 24,450</span>
+                <span class="stat-meta">Reconciled digital accounts</span>
+              </div>
+            </div>
+
+            <div id="s2-inbox" style="margin-top: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <span style="font-size: 20px; font-weight: 800; color: #ffffff;">ERP Action Inbox</span>
+                <span class="pill-badge pill-critical" id="s2-inbox-badge">2 Actionable Alerts</span>
+              </div>
+
+              <div class="alert-row" id="s2-alert-1">
+                <div style="display: flex; align-items: center; gap: 18px;">
+                  <span class="pill-badge pill-critical">Critical</span>
+                  <div>
+                    <div style="font-size: 19px; font-weight: 800; color: #ffffff;">2 Products Completely Out of Stock</div>
+                    <div style="font-size: 15px; color: #cbd5e1; margin-top: 2px;">Warehouse stockout: LED Headlight H7. Reorder immediately.</div>
+                  </div>
+                </div>
+                <span style="font-size: 15px; font-weight: 700; color: #f5c518;">Restock</span>
+              </div>
+
+              <div class="alert-row" id="s2-alert-2">
+                <div style="display: flex; align-items: center; gap: 18px;">
+                  <span class="pill-badge pill-high">Today</span>
+                  <div>
+                    <div style="font-size: 19px; font-weight: 800; color: #ffffff;">3 Supplier Deliveries Expected Today</div>
+                    <div style="font-size: 15px; color: #cbd5e1; margin-top: 2px;">Incoming purchase orders (Bosch and Philips shipments).</div>
+                  </div>
+                </div>
+                <span style="font-size: 15px; font-weight: 700; color: #f5c518;">Receive</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;">
+            <span style="font-size: 18px; color: #94a3b8; font-weight: 600;">Stock Health Score: <strong style="color: #34d399;">94% Healthy</strong></span>
+            <span style="font-size: 18px; color: #cbd5e1; font-weight: 700;">Customer Debt: Rs 6,800</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: VEHICLE FITMENT ENGINE (9.2s - 14.8s) -->
+      <div id="scene-3" class="scene clip" data-start="9.2" data-duration="5.6" data-track-index="2">
+        <div class="scene-inner" id="s3-wrap">
+          <div id="s3-header">
+            <div class="scene-kicker">The Automotive Superpower</div>
+            <h2 class="scene-heading" style="font-size: 58px; margin-bottom: 8px;">Vehicle Compatibility</h2>
+            <p class="scene-desc" style="font-size: 24px;">Zero installation mistakes. Match parts directly to vehicle makes.</p>
+          </div>
+
+          <div class="glass-card" id="s3-card">
+            <div class="vehicle-selector-box" id="s3-selector">
+              <div class="selector-pill">
+                <div class="selector-title">Selected Brand</div>
+                <div class="selector-val">Hyundai</div>
+              </div>
+              <div class="selector-pill" id="s3-model-pill">
+                <div class="selector-title">Model</div>
+                <div class="selector-val">Creta</div>
+              </div>
+              <div class="selector-pill">
+                <div class="selector-title">Year Range</div>
+                <div class="selector-val">2021 - 2024</div>
+              </div>
+            </div>
+
+            <div style="font-size: 19px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px;">
+              Guaranteed Fit Accessories (3 Items)
+            </div>
+
+            <div class="fitment-item" id="s3-item-1">
+              <div>
+                <div class="fitment-name">Philips LED Headlight H7</div>
+                <div class="fitment-meta">SKU: LED001 • Category: Lights • Stock: 25 Units</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-family: monospace; font-size: 26px; font-weight: 800; color: #ffffff;">Rs 800</div>
+                <div class="fitment-badge">Guaranteed Fit</div>
+              </div>
+            </div>
+
+            <div class="fitment-item" id="s3-item-2">
+              <div>
+                <div class="fitment-name">Sony Android Stereo 9-inch Touch</div>
+                <div class="fitment-meta">SKU: AUD001 • Category: Audio • Stock: 8 Units</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-family: monospace; font-size: 26px; font-weight: 800; color: #ffffff;">Rs 6,500</div>
+                <div class="fitment-badge">Guaranteed Fit</div>
+              </div>
+            </div>
+
+            <div class="fitment-item" id="s3-item-3">
+              <div>
+                <div class="fitment-name">Bosch Rear Camera HD NightVision</div>
+                <div class="fitment-meta">SKU: CAM001 • Category: Electronics • Stock: 15 Units</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-family: monospace; font-size: 26px; font-weight: 800; color: #ffffff;">Rs 1,800</div>
+                <div class="fitment-badge">Guaranteed Fit</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;">
+            <span style="font-size: 18px; color: #94a3b8; font-weight: 600;">Supports Reverse Search (By Product or Vehicle)</span>
+            <span style="font-size: 18px; color: #f5c518; font-weight: 800;">100% Fitment Accuracy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: POS BILLING & GST INVOICE (14.8s - 19.5s) -->
+      <div id="scene-4" class="scene clip" data-start="14.8" data-duration="4.7" data-track-index="3">
+        <div class="scene-inner" id="s4-wrap">
+          <div id="s4-header">
+            <div class="scene-kicker">Counter Speed and Compliance</div>
+            <h2 class="scene-heading" style="font-size: 58px; margin-bottom: 8px;">POS to Official Invoice</h2>
+            <p class="scene-desc" style="font-size: 24px;">Rapid counter checkout with dual A4 / A5 GST print engine.</p>
+          </div>
+
+          <div class="invoice-sheet" id="s4-invoice">
+            <div class="invoice-header">
+              <div>
+                <div class="invoice-brand-title">7 STAR CAR ACCESSORIES</div>
+                <div style="font-size: 14px; color: #334155; font-weight: 600; margin-top: 4px;">
+                  GSTIN: 27AABCU9603R1ZM • Phone: +91 98765 43210
+                </div>
+                <div style="font-size: 14px; color: #334155; font-weight: 600;">
+                  Vehicle: <strong>MH-12-AB-1234 (Hyundai Creta)</strong>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="invoice-tax-badge" id="s4-tax-badge">TAX INVOICE</div>
+                <div style="font-size: 15px; font-weight: 800; color: #0a121f; margin-top: 6px;">
+                  #INV-2026-042
+                </div>
+                <div style="font-size: 13px; color: #334155; font-weight: 600;">Date: 13-Oct-2026</div>
+              </div>
+            </div>
+
+            <table class="invoice-table">
+              <thead>
+                <tr>
+                  <th style="width: 50%;">Item Description</th>
+                  <th style="width: 15%; text-align: center;">Qty</th>
+                  <th style="width: 15%; text-align: right;">Rate</th>
+                  <th style="width: 20%; text-align: right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Philips LED Headlight H7</strong><br><span style="font-size: 13px; color: #475569;">Fit: Hyundai Creta</span></td>
+                  <td style="text-align: center;">2</td>
+                  <td style="text-align: right;">Rs 800</td>
+                  <td style="text-align: right; font-weight: 800;">Rs 1,600</td>
+                </tr>
+                <tr>
+                  <td><strong>Sony Android Stereo 9-inch Touch</strong><br><span style="font-size: 13px; color: #475569;">Fit: Hyundai Creta</span></td>
+                  <td style="text-align: center;">1</td>
+                  <td style="text-align: right;">Rs 6,500</td>
+                  <td style="text-align: right; font-weight: 800;">Rs 6,500</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="invoice-total-row" id="s4-total-box">
+              <div>
+                <div style="font-size: 13px; text-transform: uppercase; font-weight: 800; color: #475569;">Rupees in Words</div>
+                <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Rupees Eight Thousand One Hundred Only</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 13px; text-transform: uppercase; font-weight: 800; color: #475569;">Total Amount Paid</div>
+                <div style="font-family: monospace; font-size: 32px; font-weight: 900; color: #0a121f;">Rs 8,100</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;">
+            <span style="font-size: 18px; color: #94a3b8; font-weight: 600;">Thermal Receipt and A4/A5 PDF Export</span>
+            <span style="font-size: 18px; color: #34d399; font-weight: 800;">Reconciled Instantly</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: LAUNCH OUTRO & CTA (19.5s - 23.0s) -->
+      <div id="scene-5" class="scene clip" data-start="19.5" data-duration="3.5" data-track-index="4">
+        <div class="scene-inner" id="s5-wrap">
+          <div></div>
+
+          <div style="text-align: center; margin: auto 0;" id="s5-content">
+            <div style="width: 140px; height: 140px; border-radius: 50%; border: 4px solid #f5c518; margin: 0 auto 32px; background: url('assets/img/7star-logo.png') center/cover no-repeat; box-shadow: 0 0 60px rgba(245, 197, 24, 0.4);" id="s5-logo">
+            </div>
+
+            <h1 style="font-size: 96px; font-weight: 900; color: #ffffff; letter-spacing: -0.04em; line-height: 1;" id="s5-title">
+              AutoVault
+            </h1>
+            <h2 style="font-size: 32px; font-weight: 700; color: #f5c518; margin-top: 14px; letter-spacing: -0.01em;" id="s5-subtitle">
+              The Operating System for Automotive Aftermarket
+            </h2>
+
+            <div class="module-pill-list" id="s5-pills">
+              <div class="module-pill">Vehicle Fitment Engine</div>
+              <div class="module-pill">POS and GST Invoicing</div>
+              <div class="module-pill">Real-time Warehouse Valuation</div>
+              <div class="module-pill">Prioritized Action Inbox</div>
+            </div>
+
+            <div style="margin-top: 40px;" id="s5-cta">
+              <div class="cta-btn">
+                <span>Upgrade Your Workshop</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px;" id="s5-footer">
+            <span style="font-size: 19px; color: #94a3b8; font-weight: 600;">
+              7 Star Car Accessories • AutoVault Retail ERP
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSAP Master Animation Script -->
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // SCENE 1: THE HOOK (0.0s - 3.8s)
+      tl.fromTo("#s1-badge", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.1);
+      tl.fromTo("#s1-kicker", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
+      
+      tl.fromTo("#s1-hook-1", { opacity: 0, scale: 0.92, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "back.out(1.4)" }, 0.3);
+      tl.fromTo("#s1-hook-2", { opacity: 0, scale: 0.88, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "back.out(1.6)" }, 1.5);
+      tl.fromTo("#s1-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.0);
+      tl.fromTo("#s1-footer", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.2);
+
+      tl.to("#s1-wrap", { opacity: 0, scale: 0.96, duration: 0.35, ease: "power2.in" }, 3.4);
+
+      // SCENE 2: COMMAND CENTER & ACTION INBOX (3.8s - 9.2s)
+      tl.fromTo("#s2-header", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 3.8);
+      tl.fromTo("#s2-dashboard", { opacity: 0, scale: 0.94, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "power2.out" }, 4.0);
+
+      tl.fromTo("#s2-stat-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 4.39);
+      tl.fromTo("#s2-stat-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 4.91);
+      tl.fromTo("#s2-stat-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 5.34);
+      tl.fromTo("#s2-stat-4", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 6.00);
+
+      tl.fromTo("#s2-inbox-badge", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 6.56);
+      tl.fromTo("#s2-alert-1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 7.09);
+      tl.fromTo("#s2-alert-2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 7.64);
+
+      tl.to("#s2-alert-1", { borderColor: "rgba(239, 68, 68, 0.8)", duration: 0.25, yoyo: true, repeat: 1 }, 8.74);
+      tl.to("#s2-wrap", { opacity: 0, x: -80, duration: 0.35, ease: "power2.in" }, 8.85);
+
+      // SCENE 3: VEHICLE FITMENT ENGINE (9.2s - 14.8s)
+      tl.fromTo("#s3-header", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 9.2);
+      tl.fromTo("#s3-card", { opacity: 0, scale: 0.94, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "power2.out" }, 9.4);
+      
+      tl.fromTo("#s3-selector", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.4 }, 9.6);
+      tl.fromTo("#s3-model-pill", { scale: 1 }, { scale: 1.08, borderColor: "#f5c518", duration: 0.25, yoyo: true, repeat: 1 }, 9.8);
+
+      tl.fromTo("#s3-item-1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 10.37);
+      tl.fromTo("#s3-item-2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 11.46);
+      tl.fromTo("#s3-item-3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 12.02);
+
+      tl.fromTo("#s3-card .fitment-badge", { scale: 1 }, { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1, ease: "back.out(2)" }, 13.11);
+      tl.to("#s3-wrap", { opacity: 0, x: -80, duration: 0.35, ease: "power2.in" }, 14.45);
+
+      // SCENE 4: POS BILLING & GST INVOICE (14.8s - 19.5s)
+      tl.fromTo("#s4-header", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 14.8);
+
+      tl.fromTo("#s4-invoice", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power2.out" }, 15.2);
+      
+      tl.fromTo("#s4-tax-badge", { scale: 1 }, { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1 }, 17.47);
+      tl.fromTo("#s4-total-box", { borderColor: "#0a121f" }, { borderColor: "#f5c518", duration: 0.3, yoyo: true, repeat: 1 }, 18.56);
+
+      tl.to("#s4-wrap", { opacity: 0, scale: 0.95, duration: 0.35, ease: "power2.in" }, 19.15);
+
+      // SCENE 5: LAUNCH OUTRO & CTA (19.5s - 23.0s)
+      tl.fromTo("#s5-logo", { opacity: 0, scale: 0.6, rotation: -15 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.8)" }, 19.6);
+      tl.fromTo("#s5-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 20.0);
+      tl.fromTo("#s5-subtitle", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 20.4);
+
+      tl.fromTo("#s5-pills .module-pill:nth-child(1)", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 20.75);
+      tl.fromTo("#s5-pills .module-pill:nth-child(2)", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 21.28);
+      tl.fromTo("#s5-pills .module-pill:nth-child(3)", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 21.84);
+      tl.fromTo("#s5-pills .module-pill:nth-child(4)", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 22.20);
+
+      tl.fromTo("#s5-cta", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 22.0);
+      tl.to("#s5-logo", { scale: 1.08, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out" }, 22.6);
+
+      // Register master timeline on window.__timelines
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
